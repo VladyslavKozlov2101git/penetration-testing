@@ -204,6 +204,17 @@ h3 {
   padding: 0 10px 10px;
 }
 
+.rail__module {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: #6ee7c8;
+  padding: 0 10px 6px;
+  margin-top: 14px;
+}
+
 .rail__home,
 .rail__item {
   display: grid;

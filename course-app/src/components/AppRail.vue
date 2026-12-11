@@ -15,6 +15,19 @@ const progressPercent = computed(() => (readyCount.value / roadmap.length) * 100
 function isLessonActive(slug) {
   return route.name === 'lesson' && route.params.slug === slug
 }
+
+const moduleGroups = computed(() => {
+  const groups = []
+  for (const item of roadmap) {
+    let group = groups.find((g) => g.module === item.module)
+    if (!group) {
+      group = { module: item.module, items: [] }
+      groups.push(group)
+    }
+    group.items.push(item)
+  }
+  return groups
+})
 </script>
 
 <template>
@@ -50,23 +63,26 @@ function isLessonActive(slug) {
         <span class="rail__name">Огляд курсу</span>
       </RouterLink>
 
-      <template v-for="item in roadmap" :key="item.number">
-        <RouterLink
-          v-if="item.available"
-          :to="`/lesson/${item.slug}`"
-          class="rail__item"
-          :class="{ 'is-active': isLessonActive(item.slug) }"
-          @click="closeNav"
-        >
-          <span class="rail__num">{{ item.number }}</span>
-          <span class="rail__name">{{ item.short }}</span>
-          <span class="rail__dot" aria-hidden="true" />
-        </RouterLink>
-        <span v-else class="rail__item rail__item--soon">
-          <span class="rail__num">{{ item.number }}</span>
-          <span class="rail__name">{{ item.short }}</span>
-          <span class="rail__soon">скоро</span>
-        </span>
+      <template v-for="group in moduleGroups" :key="group.module">
+        <span class="rail__module">{{ group.module }}</span>
+        <template v-for="item in group.items" :key="item.number">
+          <RouterLink
+            v-if="item.available"
+            :to="`/lesson/${item.slug}`"
+            class="rail__item"
+            :class="{ 'is-active': isLessonActive(item.slug) }"
+            @click="closeNav"
+          >
+            <span class="rail__num">{{ item.number }}</span>
+            <span class="rail__name">{{ item.short }}</span>
+            <span class="rail__dot" aria-hidden="true" />
+          </RouterLink>
+          <span v-else class="rail__item rail__item--soon">
+            <span class="rail__num">{{ item.number }}</span>
+            <span class="rail__name">{{ item.short }}</span>
+            <span class="rail__soon">скоро</span>
+          </span>
+        </template>
       </template>
     </nav>
 
