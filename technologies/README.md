@@ -30,8 +30,9 @@
 17. [Docker: безпека контейнерів](17-docker-containers.md)
 18. [Тунелювання та латеральне переміщення](18-tunneling-lateral-movement.md)
 
-### Нові напрями
+### Нові напрями та стандарти
 19. [Wi-Fi та AI/LLM-безпека](19-wifi-ai-llm-security.md)
+20. [OWASP-стандарти: ASVS, WSTG, Top 10, API Security, MASVS](20-owasp-standards.md)
 
 ---
 
