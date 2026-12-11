@@ -3,6 +3,8 @@ import RichText from './RichText.vue'
 import CodeBlock from './CodeBlock.vue'
 import QuizBlock from './QuizBlock.vue'
 import ChecklistBlock from './ChecklistBlock.vue'
+import DiagramBlock from './DiagramBlock.vue'
+import TestBlock from './TestBlock.vue'
 
 defineProps({
   block: { type: Object, required: true },
@@ -45,6 +47,10 @@ defineProps({
 
   <QuizBlock v-else-if="block.type === 'quiz'" :items="block.items" />
 
+  <TestBlock v-else-if="block.type === 'test'" :items="block.items" :storage-key="storageKey" />
+
+  <DiagramBlock v-else-if="block.type === 'diagram'" :block="block" />
+
   <ChecklistBlock
     v-else-if="block.type === 'checklist'"
     :items="block.items"
@@ -67,7 +73,7 @@ defineProps({
   </div>
 
   <figure v-else-if="block.type === 'figure'" class="figure">
-    <!-- svg — статичний рядок із data/figures.js, не користувацький ввід -->
+    <!-- svg — статичний рядок із даних уроку, не користувацький ввід -->
     <div class="figure__art" role="img" :aria-label="block.caption" v-html="block.svg" />
     <figcaption class="figure__caption"><RichText :text="block.caption" /></figcaption>
   </figure>

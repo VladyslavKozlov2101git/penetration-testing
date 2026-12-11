@@ -38,6 +38,21 @@ export default {
       title: 'Проксі без CA-сертифіката = половина роботи',
       text: 'Без довіри до CA Burp HTTPS-цілі не відкриються, а редиректи/токени будуть «зламані». Встановлення сертифіката — пункт заняття, не дрібниця.',
     },
+    {
+      type: 'diagram',
+      kind: 'sequence',
+      caption: 'Burp як MITM-проксі для HTTPS: браузер довіряє CA Burp, тому Burp бачить запит у відкритому вигляді й окремо встановлює TLS із ціллю.',
+      actors: ['Браузер тестера', 'Burp :8080', 'Ціль shop.lab'],
+      steps: [
+        { from: 0, to: 1, label: 'CONNECT shop.lab:443' },
+        { from: 1, to: 0, label: 'сертифікат shop.lab, підписаний CA Burp', dashed: true, tone: 'm' },
+        { from: 0, to: 1, label: 'HTTP-запит усередині TLS до Burp' },
+        { from: 1, to: 1, label: 'Intercept / HTTP history / → Repeater', tone: 'a' },
+        { from: 1, to: 2, label: 'окреме TLS-зʼєднання, запит (можна змінити)', tone: 'd' },
+        { from: 2, to: 1, label: 'відповідь', dashed: true },
+        { from: 1, to: 0, label: 'відповідь у браузер', dashed: true },
+      ],
+    },
     { type: 'h2', id: 'nuclei', text: 'Nuclei: шаблон як контракт' },
     {
       type: 'p',
@@ -50,7 +65,7 @@ export default {
 info:
   name: Lab tech detect
   severity: info
-requests:
+http:                 # у Nuclei v3; старий ключ requests: застарів
   - method: GET
     path:
       - "{{BaseURL}}/"
@@ -75,6 +90,62 @@ requests:
         ['Фіксація', 'notes/template.md', 'Доказ + вплив', 'Не втрачаємо запит'],
       ],
     },
+    {
+      type: 'diagram',
+      kind: 'flow',
+      caption: 'Від сирого виводу сканера до знахідки: у звіт потрапляє лише те, що пройшло ручну валідацію в Burp.',
+      nodes: [
+        { label: 'Nuclei', sub: 'шаблони за severity, -o файл', tone: 'k' },
+        { label: 'Відбір', sub: 'critical/high/medium, без info-шуму', edge: 'кандидати' },
+        { label: 'Repeater', sub: 'відтворення запиту вручну', edge: 'топ-N' },
+        { label: 'Вердикт', sub: 'підтверджено / FP / потрібен контекст' },
+        { label: 'Знахідка', sub: 'доказ + вплив + рекомендація' },
+      ],
+    },
+    { type: 'h3', text: 'Розібраний приклад: від рядка Nuclei до вердикту' },
+    {
+      type: 'p',
+      text: 'Nuclei видає рядки у форматі `[template-id] [протокол] [severity] URL`. Беремо кандидата `git-config`, відтворюємо його в Repeater і дивимось, чи справді віддається вміст `.git`. Друга знахідка лишається інформаційною: відсутній заголовок — не вразливість сам по собі.',
+    },
+    {
+      type: 'code',
+      lang: 'text',
+      code: `$ nuclei -u https://shop.lab -severity medium,info -o artifacts/nuclei-lab.txt
+[INF] Templates loaded for current scan: 3874
+[INF] Targets loaded for current scan: 1
+[git-config] [http] [medium] https://shop.lab/.git/config
+[http-missing-security-headers:content-security-policy] [http] [info] https://shop.lab
+[INF] Scan completed. 2 matches found.
+
+# [git-config]  -> кандидат: валідуємо в Repeater
+# [...:content-security-policy] -> лише рекомендація hardening, не вразливість`,
+    },
+    {
+      type: 'code',
+      lang: 'http',
+      code: `GET /.git/config HTTP/1.1
+Host: shop.lab
+
+HTTP/1.1 200 OK
+Server: nginx/1.18.0
+Content-Type: application/octet-stream
+
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+[remote "origin"]
+	url = git@gitlab.shop.lab:dev/shop-backend.git
+
+# Вердикт: ПІДТВЕРДЖЕНО. Доступний каталог .git -> можна відновити
+# вихідний код і, можливо, секрети з історії комітів. Severity: High.`,
+    },
+    {
+      type: 'callout',
+      tone: 'case',
+      title: 'Реальний кейс · Log4Shell, CVE-2021-44228, 2021',
+      text: 'У грудні 2021 року вразливість у бібліотеці Log4j дала віддалене виконання коду через рядок `${jndi:ldap://…}` у будь-якому полі, що потрапляло в лог. Відповідь сервера при цьому не змінювалась: виявлення вимагало out-of-band-каналу (Burp Collaborator, interactsh у Nuclei), який фіксує DNS- чи LDAP-запит від цілі. Урок для пентестера: «сканер нічого не знайшов» не означає «вразливості немає»; сліпі класи перевіряються лише з OAST-каналом.',
+    },
     { type: 'h2', id: 'mistakes', text: 'Типові помилки' },
     {
       type: 'ul',
@@ -95,6 +166,67 @@ requests:
         { q: 'Чому без CA Burp не працює HTTPS?', a: 'Браузер не довіряє самопідписаному сертифікату проксі; CA треба встановити в довірені.' },
         { q: 'Який порядок роботи зі сканером?', a: 'Широкий прогін → відбір за severity → ручна валідація → фіксація доказу.' },
         { q: 'Що таке Sequencer і коли він потрібен?', a: 'Аналіз ентропії токенів (сесійних/CSRF): оцінка, чи можна їх передбачити.' },
+      ],
+    },
+    { type: 'h2', id: 'test', text: 'Тест' },
+    {
+      type: 'test',
+      items: [
+        {
+          q: 'Після налаштування проксі браузер показує `SEC_ERROR_UNKNOWN_ISSUER` на HTTPS-сторінці лабораторії. Що зробити?',
+          options: [
+            'Перевести ціль з HTTPS на HTTP на час тестів',
+            'Імпортувати CA Burp у довірені центри браузера',
+            'Змінити порт слухача Burp з 8080 на 443',
+            'Увімкнути в Burp режим Invisible proxying для слухача',
+          ],
+          answer: 1,
+          explain: 'Помилка означає, що браузер не довіряє видавцю сертифіката, який підставив Burp: CA завантажують з `http://burpsuite` і імпортують у довірені. Порт чи invisible-режим на довіру не впливають.',
+        },
+        {
+          q: 'Потрібно перевірити 500 значень `orderId`, щоб знайти чужі замовлення (IDOR). Який модуль Burp?',
+          options: [
+            'Repeater з ручною зміною orderId',
+            'Sequencer для аналізу значень orderId',
+            'Intruder: Numbers-payload 1–500',
+            'Comparer для порівняння відповідей',
+          ],
+          answer: 2,
+          explain: 'Intruder автоматизує перебір одного параметра. Repeater — для ручних одиничних змін, Sequencer аналізує випадковість токенів, а не доступ.',
+        },
+        {
+          q: 'Що означає в шаблоні Nuclei блок `matchers: - type: word, words: ["lab-app"], part: body`?',
+          options: [
+            'Спрацює, якщо в тілі відповіді є lab-app',
+            'Nuclei надішле рядок lab-app у тілі запиту',
+            'Спрацює, якщо lab-app є в заголовках запиту',
+            'Відповіді з рядком lab-app буде відкинуто',
+          ],
+          answer: 0,
+          explain: 'matchers перевіряють відповідь; `part: body` обмежує пошук тілом. Запит описується окремо в `method`/`path`.',
+        },
+        {
+          q: 'Nuclei повідомив `[CVE-XXXX] [http] [critical]`, але в Repeater той самий запит повертає 404 і стандартну сторінку. Ваш вердикт?',
+          options: [
+            'Critical: шаблон сканера вже підтвердив цю знахідку',
+            'Видалити рядок з виводу, щоб не засмічувати звіт',
+            'Підтверджено: шаблон для цієї CVE зовсім новий',
+            'Ймовірний FP: перевірити matcher, задокументувати',
+          ],
+          answer: 3,
+          explain: 'Без відтворення знахідки немає. Але FP теж документується: це показує замовнику, що кандидат перевірено, і дає змогу оновити шаблон.',
+        },
+        {
+          q: 'В історії Burp тисячі запитів до CDN, аналітики й сторонніх API. Що налаштувати першим?',
+          options: [
+            'Target → Scope: лише лабораторний хост',
+            'Збільшити памʼять JVM для Burp до 8 ГБ',
+            'Вимкнути Intercept, щоб не перехоплювати шум',
+            'Очищати HTTP history щогодини вручну',
+          ],
+          answer: 0,
+          explain: 'Scope прибирає шум і захищає від випадкових запитів до сторонніх систем. Вимкнений Intercept не зменшує обсяг історії.',
+        },
       ],
     },
     { type: 'h2', id: 'interview', text: 'Питання на співбесіді' },

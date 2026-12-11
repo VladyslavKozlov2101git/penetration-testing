@@ -25,11 +25,14 @@ for (const l of lessons) {
     quiz: b.filter((x) => x.type === 'quiz').reduce((s, x) => s + x.items.length, 0),
     chk: b.filter((x) => x.type === 'checklist').reduce((s, x) => s + x.items.length, 0),
     tab: count(b, 'table'),
+    dia: count(b, 'diagram'),
+    test: b.filter((x) => x.type === 'test').reduce((s, x) => s + x.items.length, 0),
+    cases: b.filter((x) => x.type === 'callout' && x.tone === 'case').length,
     words: w,
   })
 }
 rows.sort((a, b) => a.words - b.words)
-console.log('N   slug                          KB    h2  h3   p  ul code quiz chk tab words')
+console.log('N   slug                          KB    h2  h3   p  ul code quiz chk tab dia test case words')
 for (const r of rows) {
   console.log(
     String(r.n).padEnd(4),
@@ -43,6 +46,9 @@ for (const r of rows) {
     String(r.quiz).padStart(4),
     String(r.chk).padStart(4),
     String(r.tab).padStart(3),
+    String(r.dia).padStart(3),
+    String(r.test).padStart(4),
+    String(r.cases).padStart(4),
     String(r.words).padStart(5),
   )
 }
@@ -50,3 +56,22 @@ const avg = Math.round(totW / lessons.length)
 console.log(`\nAVG words/lesson: ${avg} | total: ${totW} | lessons: ${lessons.length}`)
 const thin = rows.filter((r) => r.words < avg * 0.85).map((r) => r.n)
 console.log('BELOW 85% of avg:', thin.join(', '))
+
+const pos = [0, 0, 0, 0, 0]
+for (const l of lessons) for (const b of [...l.theory, ...l.practice]) if (b.type === 'test') for (const t of b.items) pos[t.answer]++
+console.log('correct-answer position A..E:', pos.join(' / '))
+console.log('lessons without diagram/test/case:', rows.filter((r) => !r.dia || !r.test || !r.cases).map((r) => r.n).join(', ') || 'none')
+
+// Тест «вгадай найдовшу»: правильний варіант не має виділятися довжиною
+const giveaway = []
+let items = 0
+let longest = 0
+for (const l of lessons) for (const b of [...l.theory, ...l.practice]) if (b.type === 'test') b.items.forEach((t, i) => {
+  items++
+  const lens = t.options.map((o) => o.length)
+  const others = lens.filter((_, j) => j !== t.answer)
+  if (lens[t.answer] >= Math.max(...others)) longest++
+  if (lens[t.answer] > Math.max(...others) * 1.25) giveaway.push(`${l.number}#${i + 1}`)
+})
+console.log(`correct is longest: ${longest}/${items} (${Math.round((100 * longest) / items)}%)`)
+console.log('giveaway (>1.25x longest distractor):', giveaway.join(' ') || 'none')

@@ -12,6 +12,21 @@ for (const l of lessons) {
   for (const k of ['number','slug','title','subtitle','eyebrow','time','source','tags','result','theory','practice']) {
     if (l[k] === undefined || l[k] === '' || (Array.isArray(l[k]) && !l[k].length)) errs.push(`${l.slug}: missing ${k}`)
   }
+  for (const b of [...l.theory, ...l.practice]) {
+    if (b.type === 'test') for (const [i, t] of b.items.entries()) {
+      if (!t.q || !Array.isArray(t.options) || t.options.length < 2 || !(t.answer >= 0 && t.answer < t.options.length) || !t.explain) errs.push(`${l.slug}: bad test item ${i}`)
+    }
+    if (b.type === 'diagram') {
+      if (!b.caption) errs.push(`${l.slug}: diagram without caption`)
+      if (b.kind === 'sequence') {
+        const n = (b.actors || []).length
+        if (n < 2) errs.push(`${l.slug}: sequence needs actors`)
+        for (const s of b.steps || []) if (!(s.from >= 0 && s.from < n && s.to >= 0 && s.to < n && s.label)) errs.push(`${l.slug}: bad sequence step ${JSON.stringify(s)}`)
+      } else if (b.kind === 'flow') {
+        if ((b.nodes || []).length < 2 || b.nodes.some((x) => !x.label)) errs.push(`${l.slug}: bad flow nodes`)
+      } else errs.push(`${l.slug}: unknown diagram kind ${b.kind}`)
+    }
+  }
   const stripCode = (v) => Array.isArray(v) ? v.map(stripCode) : (v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'code').map(([k, val]) => [k, stripCode(val)])) : v)
   const content = JSON.stringify(stripCode(l))
   for (const m of content.matchAll(/\{\{\s*([a-z0-9-]+)/g)) {

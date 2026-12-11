@@ -29,7 +29,7 @@ export default {
       head: ['Рівень TCP/IP', 'Що тут', 'Інструменти курсу', 'Клас атак'],
       rows: [
         ['Мережевий (IP)', 'Адреси, підмережі, ICMP, маршрути', 'Nmap (-sn), tcpdump', 'Сканування, MITM у незахищених сегментах'],
-        ['Транспортний (TCP/UDP)', 'Порти, син/аск, сесії', 'Nmap (-sS, -sU), Wireshark', 'Сканування портів, SYN-флуд, підміна сесій'],
+        ['Транспортний (TCP/UDP)', 'Порти, прапорці SYN/ACK, сесії', 'Nmap (-sS, -sU), Wireshark', 'Сканування портів, SYN-флуд, підміна сесій'],
         ['Прикладний', 'HTTP(S), DNS, SMB, SSH, SQL', 'Burp (07), Wireshark, Nuclei', 'Веб- і API-класи (модуль 03), слабкі DNS/DHCP'],
       ],
     },
@@ -68,6 +68,66 @@ export default {
       ],
     },
     {
+      type: 'diagram',
+      kind: 'sequence',
+      caption: 'SYN-сканування (-sS): Nmap не завершує handshake. SYN/ACK означає open, RST — closed, відсутність відповіді — filtered.',
+      actors: ['Nmap (Kali)', 'Ціль 10.10.0.5'],
+      steps: [
+        { from: 0, to: 1, label: 'SYN → порт 80' },
+        { from: 1, to: 0, label: 'SYN/ACK → порт open', dashed: true, tone: 'a' },
+        { from: 0, to: 1, label: 'RST: сесію не завершуємо', tone: 'k' },
+        { from: 0, to: 1, label: 'SYN → порт 25' },
+        { from: 1, to: 0, label: 'RST/ACK → порт closed', dashed: true, tone: 'm' },
+        { from: 0, to: 1, label: 'SYN → порт 3306' },
+        { from: 0, to: 0, label: 'тиша після повтору → filtered (фаєрвол)', tone: 'd' },
+      ],
+    },
+    { type: 'h3', text: 'Розібраний приклад: читаємо вивід Nmap' },
+    {
+      type: 'p',
+      text: 'Повний TCP-скан лабораторної цілі. Читаємо зверху вниз: скільки портів закрито, що відкрито, які версії, що сказали NSE-скрипти. Кожен рядок перетворюємо на гіпотезу, а не на знахідку.',
+    },
+    {
+      type: 'code',
+      lang: 'text',
+      code: `$ sudo nmap -sS -sV -sC -p- --min-rate 1000 -oA lesson02-scan 10.10.0.5
+Nmap scan report for 10.10.0.5
+Host is up (0.00042s latency).
+Not shown: 65531 closed tcp ports (reset)
+PORT     STATE    SERVICE VERSION
+21/tcp   open     ftp     vsftpd 3.0.3
+| ftp-anon: Anonymous FTP login allowed (FTP code 230)
+|_-rw-r--r--    1 0        0             312 Jan 10 09:14 backup.txt
+22/tcp   open     ssh     OpenSSH 8.2p1 Ubuntu 4ubuntu0.5 (Ubuntu Linux; protocol 2.0)
+80/tcp   open     http    Apache httpd 2.4.41 ((Ubuntu))
+|_http-title: Lab Portal
+3306/tcp filtered mysql
+
+# 21  -> анонімний FTP + backup.txt: гіпотеза «витік даних», перевірити вміст
+# 22  -> версія як орієнтир для CVE; без кред — не пріоритет
+# 80  -> вебзастосунок: Burp і модуль 03
+# 3306 filtered -> фаєрвол фільтрує; MySQL, можливо, доступна з іншого сегмента`,
+    },
+    {
+      type: 'code',
+      lang: 'text',
+      code: `$ sudo tcpdump -i eth0 -nn host 10.10.0.5 and tcp port 80
+10:02:11.104512 IP 10.10.0.99.51544 > 10.10.0.5.80: Flags [S], seq 1849302711, win 64240, length 0
+10:02:11.104871 IP 10.10.0.5.80 > 10.10.0.99.51544: Flags [S.], seq 3021485530, ack 1849302712, win 65160, length 0
+10:02:11.104903 IP 10.10.0.99.51544 > 10.10.0.5.80: Flags [.], ack 1, win 502, length 0
+10:02:11.105120 IP 10.10.0.99.51544 > 10.10.0.5.80: Flags [P.], seq 1:78, ack 1, win 502, length 77: HTTP: GET / HTTP/1.1
+
+# [S] = SYN, [S.] = SYN/ACK, [.] = ACK -> повний handshake (так поводиться браузер або -sT)
+# [P.] = PSH/ACK з даними: перший HTTP-запит після handshake
+# -nn: не резолвити імена й порти -> швидше й без зайвих DNS-запитів`,
+    },
+    {
+      type: 'callout',
+      tone: 'case',
+      title: 'Реальний кейс · WannaCry, 2017',
+      text: 'У травні 2017 року черв WannaCry поширювався через SMBv1 на порту 445 за допомогою експлойта EternalBlue (MS17-010), хоча Microsoft випустила патч у березні. Він уразив понад 200 тис. компʼютерів у 150 країнах, зокрема лікарні NHS у Великій Британії. Урок для пентестера: рядок `445/tcp open microsoft-ds` на периметрі або в плоскій мережі разом із перевіркою MS17-010 — це не «інформаційна» знахідка, а пріоритет номер один.',
+    },
+    {
       type: 'callout',
       tone: 'warn',
       title: 'Сканер не доводить уразливість',
@@ -86,6 +146,18 @@ export default {
         ['Тільки трафік цілі', '`ip.addr == 10.10.0.5`', '`host 10.10.0.5`'],
         ['DNS-запити', '`dns.qry.name contains "lab"`', '`udp port 53`'],
         ['Перехоплення без шуму', '—', '`-i eth0 -w file.pcap -s 0 host X`'],
+      ],
+    },
+    {
+      type: 'diagram',
+      kind: 'flow',
+      caption: 'Мережевий цикл заняття: кожен крок звужує простір і залишає файл-доказ.',
+      nodes: [
+        { label: 'Інвентар', sub: 'nmap -sn по сегменту зі скоупу', tone: 'k' },
+        { label: 'Порти й версії', sub: '-sS -sV -sC -oA' },
+        { label: 'Перехоплення', sub: 'tcpdump → pcap', edge: 'трафік' },
+        { label: 'Розбір', sub: 'Wireshark: фільтри, Follow Stream' },
+        { label: 'Гіпотези', sub: 'сервіс → версія → CVE-кандидат' },
       ],
     },
     { type: 'h2', id: 'mistakes', text: 'Типові помилки' },
@@ -110,11 +182,72 @@ export default {
         { q: 'Які мережеві слабкості шукає цей модуль?', a: 'Відкриті порти без потреби, слабкі DNS/DHCP, незахищені протоколи й MITM у сегменті.' },
       ],
     },
+    { type: 'h2', id: 'test', text: 'Тест' },
+    {
+      type: 'test',
+      items: [
+        {
+          q: 'Nmap показує `3306/tcp filtered mysql`. Що це означає?',
+          options: [
+            'Порт відкритий, MySQL приймає зʼєднання',
+            'Порт закритий: ціль відповіла пакетом RST',
+            'Відповіді немає, імовірно, фаєрвол відкидає',
+            'Nmap підтвердив сервіс MySQL через fingerprint -sV',
+          ],
+          answer: 2,
+          explain: 'filtered означає відсутність відповіді (або ICMP unreachable). closed — це явний RST від цілі. Назва mysql — лише стандартна відповідність порту, а не fingerprint.',
+        },
+        {
+          q: 'Скоуп: `10.10.0.0/27`. Скільки адрес придатні для хостів?',
+          options: [
+            '30',
+            '32',
+            '254',
+            '62',
+          ],
+          answer: 0,
+          explain: '/27 = 32 адреси, мінус адреса мережі й broadcast = 30. 254 — це /24, 62 — /26.',
+        },
+        {
+          q: 'NSE-скрипт показав `ftp-anon: Anonymous FTP login allowed` і файл backup.txt. Який наступний крок?',
+          options: [
+            'Одразу внести у звіт як Critical: анонімний FTP',
+            'Зайти анонімно й оцінити вміст backup.txt',
+            'Запустити перебір паролів SSH, бо FTP слабкий',
+            'Пропустити: FTP — застарілий протокол без ризику',
+          ],
+          answer: 1,
+          explain: 'Скан дає гіпотезу; severity залежить від вмісту. Порожній файл — Low, файл із паролями — High і вище. Перебір SSH не випливає з цього спостереження.',
+        },
+        {
+          q: 'Потрібно записати весь трафік до цілі 10.10.0.5 на сервері без GUI. Яка команда правильна?',
+          options: [
+            '`sudo tcpdump -i eth0 -w lab.pcap host 10.10.0.5`',
+            '`sudo tcpdump -i eth0 -r lab.pcap host 10.10.0.5`',
+            '`wireshark -k host 10.10.0.5`',
+            '`sudo tcpdump -i eth0 -w lab.pcap ip.addr == 10.10.0.5`',
+          ],
+          answer: 0,
+          explain: '`-w` пише pcap, `host` — BPF-фільтр. `-r` читає файл, а `ip.addr ==` — синтаксис display-фільтра Wireshark, tcpdump його не розуміє.',
+        },
+        {
+          q: 'У tcpdump видно: `Flags [S]` від вас, `Flags [S.]` від цілі, далі `Flags [R]` від вас. Що відбулося?',
+          options: [
+            'Порт закритий: ціль відхилила зʼєднання',
+            'Повне TCP-зʼєднання (-sT) з передачею HTTP-даних',
+            'UDP-сканування: відповідь ICMP від цілі',
+            'SYN-скан: порт open, handshake обірвано RST',
+          ],
+          answer: 3,
+          explain: 'SYN/ACK ([S.]) від цілі означає open. Закритий порт відповів би RST/ACK, а повне зʼєднання завершилося б ACK, а не RST.',
+        },
+      ],
+    },
     { type: 'h2', id: 'interview', text: 'Питання на співбесіді' },
     {
       type: 'quiz',
       items: [
-        { q: '«Чим відрізняються TCP- і UDP-сканування?»', a: 'TCP має handshake і стан (надійніше, шумніше), UDP безстатусний: повільніший, часто без відповіді, але закриває сервіси DNS/DHCP/NTP.' },
+        { q: '«Чим відрізняються TCP- і UDP-сканування?»', a: 'TCP має handshake і стан (надійніше, шумніше), UDP безстатусний: повільніший, часто без відповіді, але охоплює сервіси DNS/DHCP/NTP/SNMP.' },
         { q: '«Як ви вирішите, що порт 445 — це Windows, а не Samba?»', a: 'Fingerprinting (-sV) + NSE-скрипти + контекст заголовків/поведінки; версія банера — лише перший здогад.' },
       ],
     },
