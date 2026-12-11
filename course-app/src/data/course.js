@@ -1,15 +1,11 @@
 // Фактичні дані курсу — джерело: сторінки robot_dreams 3033 (новий лендинг, 9 модулів)
-// і 1891 (детальна програма потоку з датами). Ціна — поле coursePrice у конфігурації
-// сторінки курсу (публічно на лендингу не відображається, лише лід-форма).
+// і 1891 (детальна програма потоку з датами).
 
 export const course = {
   title: 'Penetration Testing',
   provider: 'robot_dreams',
   lecturer: 'Максим Либа',
   lecturerRole: 'Senior Security Testing Engineer, компанія зі списку S&P 500 · 7+ років · eWPTXv2',
-  // ціна з coursePrice у variables сторінки курсу (UAH); знижкових цін у відкритому доступі немає
-  priceUah: 44000,
-  currency: 'UAH',
   sessions: 31,
   contentLessons: 29,
   qaSessions: 2,
@@ -22,9 +18,6 @@ export const course = {
   sourceNew: 'https://robotdreams.cc/uk/course/3033-f-penetration-testing',
   sourceDetailed: 'https://robotdreams.cc/uk/course/1891-penetration-testing',
 }
-
-export const pricePerSession = Math.round(course.priceUah / course.sessions)
-export const pricePerContentLesson = Math.round(course.priceUah / course.contentLessons)
 
 export const stackGroups = [
   {

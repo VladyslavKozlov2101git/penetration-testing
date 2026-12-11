@@ -24,7 +24,7 @@ for (const g of glossary) {
   for (const r of (g.related||[])) if (!glossaryById[r]) errs.push(`${g.id}: bad related ${r}`)
   for (const n of (g.lessons||[])) if (!lessons.some(l => Number(l.number)===n)) errs.push(`${g.id}: bad lesson ${n}`)
 }
-console.log('lessons:', lessons.length, '| glossary:', glossary.length, '| price:', course.priceUah, course.currency)
+console.log('lessons:', lessons.length, '| glossary:', glossary.length, '| stream:', course.startDate, '-', course.endDate)
 console.log('modules:', [...new Set(roadmap.map(r=>r.module))].length)
 console.log(errs.length ? 'ERRORS:\n'+errs.join('\n') : 'ALL CHECKS PASSED')
 process.exit(errs.length ? 1 : 0)

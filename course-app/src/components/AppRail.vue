@@ -104,7 +104,7 @@ const moduleGroups = computed(() => {
         <span class="rail__count">{{ glossary.length }}</span>
       </RouterLink>
 
-      <p class="rail__meta">{{ course.priceUah.toLocaleString('uk-UA') }} ₴ · потік {{ course.startDate }} – {{ course.endDate }}</p>
+      <p class="rail__meta">потік {{ course.startDate }} – {{ course.endDate }} · {{ course.time }}</p>
 
       <div class="rail__progress">
         <div class="rail__progress-head">

@@ -3,10 +3,9 @@ import { computed } from 'vue'
 import RichText from '../components/RichText.vue'
 import { lessons, roadmap } from '../data/lessons'
 import { glossary } from '../data/glossary'
-import { course, formatSteps, pricePerContentLesson, pricePerSession, stackGroups } from '../data/course'
+import { course, formatSteps, stackGroups } from '../data/course'
 
 const readyCount = computed(() => roadmap.filter((item) => item.available).length)
-const priceFormatted = course.priceUah.toLocaleString('uk-UA')
 
 const moduleGroups = computed(() => {
   const groups = []
@@ -60,8 +59,8 @@ function lessonTime(number) {
             <dd>{{ course.modules }}</dd>
           </div>
           <div class="home-stats__item">
-            <dt>Ціна курсу</dt>
-            <dd>{{ priceFormatted }} ₴</dd>
+            <dt>Час занять</dt>
+            <dd>{{ course.time }}</dd>
           </div>
           <div class="home-stats__item">
             <dt>Термінів</dt>
@@ -196,34 +195,33 @@ function lessonTime(number) {
 
     <section class="home-section">
       <div class="section-head">
-        <span class="eyebrow">Ціна і розклад</span>
-        <h2 class="section-head__title">Скільки коштує і коли стартує</h2>
+        <span class="eyebrow">Розклад потоку</span>
+        <h2 class="section-head__title">Коли стартує і як влаштоване навантаження</h2>
         <p class="section-head__note">
-          Ціна взята з конфігурації сторінки курсу на robot_dreams (поле ціни курсу; публічно на
-          лендингу показується лише форма реєстрації). Розклад — зі сторінки потоку з датами занять.
+          Розклад — зі сторінки потоку з датами занять на robot_dreams. Заняття о {{ course.time }},
+          приблизно двічі на тиждень.
         </p>
       </div>
       <div class="lesson-grid">
         <div class="lesson-card lesson-card--soon">
-          <div class="lesson-card__top"><span class="lesson-card__num">Ціна курсу</span></div>
-          <h3 class="lesson-card__title">{{ priceFormatted }} ₴</h3>
-          <p class="lesson-card__note">UAH, повна вартість потоку (без знижок у відкритому доступі).</p>
-        </div>
-        <div class="lesson-card lesson-card--soon">
-          <div class="lesson-card__top"><span class="lesson-card__num">Навантаження</span></div>
-          <h3 class="lesson-card__title">≈ {{ pricePerSession.toLocaleString('uk-UA') }} ₴ / заняття</h3>
-          <p class="lesson-card__note">
-            Або ≈ {{ pricePerContentLesson.toLocaleString('uk-UA') }} ₴ за змістовне заняття (29 без
-            Q&amp;A). Початок о {{ course.time }}.
-          </p>
-        </div>
-        <div class="lesson-card lesson-card--soon">
-          <div class="lesson-card__top"><span class="lesson-card__num">Розклад потоку</span></div>
+          <div class="lesson-card__top"><span class="lesson-card__num">Дати потоку</span></div>
           <h3 class="lesson-card__title">{{ course.startDate }} – {{ course.endDate }}</h3>
+          <p class="lesson-card__note">Старт о {{ course.time }}; закриття — презентація проєктів.</p>
+        </div>
+        <div class="lesson-card lesson-card--soon">
+          <div class="lesson-card__top"><span class="lesson-card__num">Обсяг</span></div>
+          <h3 class="lesson-card__title">
+            {{ course.contentLessons }} змістовних + {{ course.qaSessions }} Q&amp;A
+          </h3>
           <p class="lesson-card__note">
-            {{ course.sessions }} занять: {{ course.contentLessons }} змістовних + {{ course.qaSessions }}
-            Q&amp;A. Лектор: {{ course.lecturer }}.
+            Разом {{ course.sessions }} занять у {{ course.modules }} модулях; Q&amp;A — після
+            вебмодуля та перед фіналом.
           </p>
+        </div>
+        <div class="lesson-card lesson-card--soon">
+          <div class="lesson-card__top"><span class="lesson-card__num">Лектор</span></div>
+          <h3 class="lesson-card__title">{{ course.lecturer }}</h3>
+          <p class="lesson-card__note">{{ course.lecturerRole }}</p>
         </div>
       </div>
       <p class="home-rule">
@@ -231,7 +229,6 @@ function lessonTime(number) {
         <a :href="course.sourceNew" target="_blank" rel="noopener noreferrer">новий лендинг (9 модулів)</a>
         ·
         <a :href="course.sourceDetailed" target="_blank" rel="noopener noreferrer">сторінка потоку з датами та результатами занять</a>.
-        Перед реєстрацією ціну варто підтвердити — вона може змінюватися між потоками.
       </p>
     </section>
 

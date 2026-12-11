@@ -1,7 +1,7 @@
 # Технології та інструменти курсу «Penetration Testing: від розвідки до звіту» (robot_dreams)
 
 Джерело: [Сторінка курсу на robot_dreams](https://robotdreams.cc/uk/course/3033-f-penetration-testing) і [детальна сторінка потоку з датами](https://robotdreams.cc/uk/course/1891-penetration-testing)  
-Формат: 9 модулів — 29 занять + 2 Q&A-сесії з лектором (на лендингу заявлено «31 заняття»), лабораторні роботи (VM, Docker, хмара, Hack The Box, PortSwigger, Root-Me), звіт за шаблоном після кожної теми та фінальний проєкт. Потік: 11.01.2027 – 13.05.2027, 19:30. **Ціна: 44 000 ₴** (див. [course-analysis.md](course-analysis.md)).
+Формат: 9 модулів — 29 занять + 2 Q&A-сесії з лектором (на лендингу заявлено «31 заняття»), лабораторні роботи (VM, Docker, хмара, Hack The Box, PortSwigger, Root-Me), звіт за шаблоном після кожної теми та фінальний проєкт. Потік: 11.01.2027 – 13.05.2027, 19:30. (див. [course-analysis.md](course-analysis.md)).
 
 Лектор: **Максим Либа** — Senior Security Testing Engineer у компанії зі списку S&P 500, 7+ років у кібербезпеці, спеціалізація — пентест вебзастосунків, мобільних застосунків та API, сертифікація eWPTXv2.
 
