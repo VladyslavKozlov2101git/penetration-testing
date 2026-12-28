@@ -27,12 +27,13 @@ for (const l of lessons) {
     tab: count(b, 'table'),
     dia: count(b, 'diagram'),
     test: b.filter((x) => x.type === 'test').reduce((s, x) => s + x.items.length, 0),
+    lvl: b.filter((x) => x.type === 'levels').reduce((s, x) => s + (x.tiers?.length || 0), 0),
     cases: b.filter((x) => x.type === 'callout' && x.tone === 'case').length,
     words: w,
   })
 }
 rows.sort((a, b) => a.words - b.words)
-console.log('N   slug                          KB    h2  h3   p  ul code quiz chk tab dia test case words')
+console.log('N   slug                          KB    h2  h3   p  ul code quiz chk tab dia test lvl case words')
 for (const r of rows) {
   console.log(
     String(r.n).padEnd(4),
@@ -48,6 +49,7 @@ for (const r of rows) {
     String(r.tab).padStart(3),
     String(r.dia).padStart(3),
     String(r.test).padStart(4),
+    String(r.lvl).padStart(3),
     String(r.cases).padStart(4),
     String(r.words).padStart(5),
   )

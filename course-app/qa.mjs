@@ -21,7 +21,7 @@ for (const l of lessons) {
   text(l.theory, `${l.number}.theory`)
   text(l.practice, `${l.number}.practice`)
   const has = (id) => l.theory.some((b) => b.id === id) || l.practice.some((b) => b.id === id)
-  for (const id of ['goal', 'quiz', 'checklist', 'success']) {
+  for (const id of ['goal', 'quiz', 'checklist', 'success', 'levels']) {
     if (!has(id)) issues.push(`${l.number} ${l.slug}: missing section ${id}`)
   }
   const tabs = [...l.theory, ...l.practice].filter((b) => b.type === 'table')

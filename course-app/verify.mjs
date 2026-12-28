@@ -16,6 +16,12 @@ for (const l of lessons) {
     if (b.type === 'test') for (const [i, t] of b.items.entries()) {
       if (!t.q || !Array.isArray(t.options) || t.options.length < 2 || !(t.answer >= 0 && t.answer < t.options.length) || !t.explain) errs.push(`${l.slug}: bad test item ${i}`)
     }
+    if (b.type === 'levels') {
+      if (!Array.isArray(b.tiers) || b.tiers.length !== 3) errs.push(`${l.slug}: levels needs 3 tiers`)
+      else for (const [i, t] of b.tiers.entries()) {
+        if (!t.level || !t.tag || !t.summary || !Array.isArray(t.points) || t.points.length < 2) errs.push(`${l.slug}: bad tier ${i}`)
+      }
+    }
     if (b.type === 'diagram') {
       if (!b.caption) errs.push(`${l.slug}: diagram without caption`)
       if (b.kind === 'sequence') {

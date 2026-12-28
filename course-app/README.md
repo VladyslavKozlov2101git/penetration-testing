@@ -60,7 +60,10 @@ src/
   або `{{term-id|display text}}`.
 - **Lesson:** додати `lesson-XX.js` із масивами `theory` / `practice` і зареєструвати в
   `src/data/lessons/index.js`. Типи блоків: `h2`, `h3`, `p`, `ul`, `ol`, `callout`, `code`,
-  `quiz`, `checklist`, `table`.
+  `quiz`, `test`, `checklist`, `table`, `diagram`, `levels`.
+- **Рівні глибини:** блок `levels` дає три рівні (beginner → medium → pro) для уроку —
+  `tiers: [{ level, tag, summary, points: [...] }]`, рівно 3 елементи. Ставиться секцією
+  `h2#levels` перед блоком `quiz`.
 - Inline-синтаксис у `p`, `ul`, `ol`, callouts, quiz і комірках таблиць:
   `{{term}}`, `**bold**`, `` `code` ``, `[label](https://url)`.
   Уважність: літеральні `{{` у тексті треба уникати (RichText сприймає їх як посилання на термін) —

@@ -954,6 +954,46 @@ h3 {
   border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--ink-soft); font-size: 0.9rem;
 }
 
+/* ---------- Levels (beginner / medium / pro) ---------- */
+
+.levels { margin: 1.5em 0; }
+.levels__tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.levels__tab {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface-soft); color: var(--ink-soft); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.levels__tab:hover { transform: translateY(-1px); }
+.levels__step {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+  width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-mute);
+}
+.levels__name { font-size: 0.98rem; font-weight: 650; color: var(--ink); }
+.levels__tag { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); }
+
+.levels__tab.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.levels__tab.is-active .levels__step { background: var(--accent); border-color: var(--accent); color: #fff; }
+.levels__tab.is-l1 { --accent: var(--teal); --accent-soft: var(--teal-soft); }
+.levels__tab.is-l2 { --accent: var(--amber); --accent-soft: var(--amber-soft); }
+.levels__tab.is-l3 { --accent: var(--teal-deep); --accent-soft: #dce9e6; }
+
+.levels__panel {
+  margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); border-left: 3px solid var(--accent, var(--teal));
+}
+.levels__panel.is-l1 { --accent: var(--teal); }
+.levels__panel.is-l2 { --accent: var(--amber); }
+.levels__panel.is-l3 { --accent: var(--teal-deep); }
+.levels__summary { margin: 0 0 10px; font-size: 0.98rem; font-weight: 600; line-height: 1.6; color: var(--ink); }
+.levels__points { margin: 0; padding-left: 1.1em; display: grid; gap: 7px; }
+.levels__points li { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
+
+@media (max-width: 560px) {
+  .levels__tabs { grid-template-columns: 1fr; }
+}
+
 /* ---------- Checklist ---------- */
 
 .checklist {

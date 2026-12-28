@@ -5,6 +5,7 @@ import QuizBlock from './QuizBlock.vue'
 import ChecklistBlock from './ChecklistBlock.vue'
 import DiagramBlock from './DiagramBlock.vue'
 import TestBlock from './TestBlock.vue'
+import LevelsBlock from './LevelsBlock.vue'
 
 defineProps({
   block: { type: Object, required: true },
@@ -48,6 +49,8 @@ defineProps({
   <QuizBlock v-else-if="block.type === 'quiz'" :items="block.items" />
 
   <TestBlock v-else-if="block.type === 'test'" :items="block.items" :storage-key="storageKey" />
+
+  <LevelsBlock v-else-if="block.type === 'levels'" :tiers="block.tiers" />
 
   <DiagramBlock v-else-if="block.type === 'diagram'" :block="block" />
 

@@ -126,6 +126,45 @@ whoami   # nt authority\\system`,
       title: 'Реальний кейс · PrintNightmare (CVE-2021-34527), 2021',
       text: 'Служба Print Spooler, увімкнена за замовчуванням на Windows (зокрема на контролерах домену), мала помилку в `RpcAddPrinterDriverEx`: автентифікований користувач міг підсунути власну «драйверну» DLL, яку спулер завантажував від SYSTEM. Це давало і локальне підвищення до SYSTEM, і віддалене виконання коду. Microsoft закривала проблему кількома патчами протягом 2021 року. Урок для пентестера: служби, що працюють від SYSTEM і стартують за замовчуванням, — пріоритетна поверхня; у звіті перевіряйте, які з них увімкнені без потреби.',
     },
+    { type: 'h2', id: 'levels', text: 'Рівні глибини: beginner → medium → pro' },
+    {
+      type: 'levels',
+      tiers: [
+        {
+          level: 'Beginner',
+          tag: 'зрозуміти',
+          summary: 'Зрозуміти логіку privEsc на {{windows|Windows}} і ціль — SYSTEM.',
+          points: [
+            '{{privilege-escalation|Підвищення привілеїв}} на Windows — шлях від звичайного акаунта до SYSTEM (NT AUTHORITY).',
+            'Enumeration: хто я (`whoami /all`), які привілеї, які сервіси й де слабкі права.',
+            'Небезпечні привілеї (SeImpersonate тощо) часто = миттєвий SYSTEM.',
+            'WinPEAS збирає підозрілі місця, але висновок роблять руками.',
+          ],
+        },
+        {
+          level: 'Medium',
+          tag: 'застосувати',
+          summary: 'Знаходити й експлуатувати класичні вектори Windows.',
+          points: [
+            'Unquoted service path, слабкі права на сервіс/бінарник, AlwaysInstallElevated — типові шляхи.',
+            'Привілеї SeImpersonate/SeAssignPrimaryToken → Potato-атаки (JuicyPotato/PrintSpoofer) дають SYSTEM.',
+            'Credential hunting: `cmdkey`, збережені паролі, unattend-файли, реєстр, DPAPI.',
+            'Паролі й хеші відкривають {{lateral-movement|латеральний рух}} через pass-the-hash.',
+          ],
+        },
+        {
+          level: 'Pro',
+          tag: 'майстерність',
+          summary: 'Атакувати домен і діяти тихо проти EDR.',
+          points: [
+            'Від локального SYSTEM — до Active Directory: Kerberoasting, делегування, ACL-зловживання до Domain Admin.',
+            'Token impersonation і маніпуляції з привілеями дають ескалацію без експлойтів ядра.',
+            'LOLBAS (легітимні бінарники) обходять частину EDR — тихіше за завантаження своїх інструментів.',
+            '{{remediation|Виправлення}}: прибрати небезпечні привілеї, LAPS, виправлені шляхи сервісів, AppLocker/EDR і моніторинг.',
+          ],
+        },
+      ],
+    },
     { type: 'h2', id: 'quiz', text: 'Перевірка розуміння' },
     {
       type: 'quiz',
