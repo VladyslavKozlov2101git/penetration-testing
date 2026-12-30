@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
       <div class="lesson-body__main">
         <ContentBlock
           v-for="(block, index) in blocks"
-          :key="`${activeTab}-${index}`"
+          :key="`${lesson.slug}-${activeTab}-${index}`"
           :block="block"
           :storage-key="`${lesson.slug}:${activeTab}`"
         />
